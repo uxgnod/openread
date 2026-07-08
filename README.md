@@ -187,6 +187,7 @@ Permissions:
 - [Architecture](docs/architecture.md)
 - [Site Rules and Agent Tools](docs/site-rules-and-agent-tools.md)
 - [Store Listing Draft](docs/store-listing.md)
+- [Privacy Policy](docs/privacy-policy.md)
 - [Branding](BRANDING.md)
 - [Design Notes](DESIGN.md)
 - [Contributing](CONTRIBUTING.md)

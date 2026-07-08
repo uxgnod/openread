@@ -5,8 +5,9 @@ export default defineConfig({
   modules: ["@wxt-dev/module-react"],
   manifestVersion: 3,
   manifest: () => ({
-    name: "OpenRead",
-    description: "Open-source BYOK web translation for painless bilingual reading.",
+    default_locale: "en",
+    name: "__MSG_extName__",
+    description: "__MSG_extDescription__",
     permissions: ["activeTab", "contextMenus", "scripting", "storage", "tabs"],
     host_permissions: ["<all_urls>"],
     icons: {

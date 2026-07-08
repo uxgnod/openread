@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OpenRead Store Assets</title>
+    <style>
+      :root {
+        --ink: #141413;
+        --charcoal: #3d3d3a;
+        --ivory: #f0eee6;
+        --paper: #fffdf7;
+        --terracotta: #d97757;
+        --umber: #8f3f2b;
+        --oat: #e8e6dc;
+        --sage: #5f7f3f;
+        --blue: #456a90;
+        --line: rgba(20, 20, 19, 0.14);
+        --shadow: 0 24px 80px rgba(20, 20, 19, 0.18);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--ivory);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+
+      .scene {
+        display: none;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background:
+          linear-gradient(90deg, rgba(20, 20, 19, 0.035) 1px, transparent 1px),
+          linear-gradient(0deg, rgba(20, 20, 19, 0.035) 1px, transparent 1px),
+          var(--ivory);
+        background-size: 36px 36px;
+      }
+
+      .scene.active {
+        display: block;
+      }
+
+      .stage {
+        width: 100%;
+        height: 100%;
+        padding: 58px 64px;
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        gap: 44px;
+        align-items: center;
+      }
+
+      .story {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 34px;
+      }
+
+      .brand-row img {
+        width: 54px;
+        height: 54px;
+        image-rendering: pixelated;
+      }
+
+      .brand-row strong {
+        display: block;
+        font-size: 24px;
+      }
+
+      .brand-row span {
+        display: block;
+        margin-top: 3px;
+        color: var(--charcoal);
+        font-size: 14px;
+      }
+
+      .kicker {
+        margin: 0 0 16px;
+        color: var(--umber);
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 48px;
+        line-height: 1.02;
+        max-width: 330px;
+      }
+
+      .story > p {
+        margin: 22px 0 0;
+        color: var(--charcoal);
+        font-size: 19px;
+        line-height: 1.45;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 30px;
+      }
+
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 253, 247, 0.8);
+        color: var(--charcoal);
+        padding: 9px 13px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .browser {
+        position: relative;
+        height: 656px;
+        border: 1px solid rgba(20, 20, 19, 0.2);
+        border-radius: 8px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .browser-bar {
+        height: 44px;
+        border-bottom: 1px solid var(--line);
+        background: #f7f3eb;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 14px;
+      }
+
+      .lights {
+        display: flex;
+        gap: 7px;
+      }
+
+      .lights span {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #cfc8ba;
+      }
+
+      .address {
+        flex: 1;
+        height: 26px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fffaf0;
+        color: #70695e;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+      }
+
+      .toolbar-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: var(--terracotta);
+        display: grid;
+        place-items: center;
+      }
+
+      .toolbar-icon img {
+        width: 24px;
+        height: 24px;
+      }
+
+      .page {
+        height: calc(100% - 44px);
+        padding: 42px 52px;
+        overflow: hidden;
+      }
+
+      .article {
+        width: 610px;
+      }
+
+      [data-scene="01-page-translation"] .article,
+      [data-scene="04-site-rules"] .article {
+        width: 380px;
+      }
+
+      [data-scene="04-site-rules"] .article {
+        width: 345px;
+      }
+
+      .article .eyebrow {
+        color: var(--umber);
+        font-weight: 800;
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+
+      .article h2 {
+        margin: 0 0 16px;
+        font-size: 37px;
+        line-height: 1.08;
+        max-width: 560px;
+      }
+
+      [data-scene="01-page-translation"] .article h2,
+      [data-scene="04-site-rules"] .article h2 {
+        font-size: 32px;
+        max-width: 380px;
+      }
+
+      [data-scene="04-site-rules"] .article h2 {
+        font-size: 30px;
+        max-width: 345px;
+      }
+
+      .article p {
+        margin: 0 0 18px;
+        color: var(--charcoal);
+        font-size: 17px;
+        line-height: 1.55;
+      }
+
+      .translation {
+        margin: -6px 0 20px;
+        border-left: 4px solid var(--terracotta);
+        padding: 11px 14px;
+        background: #fff4e8;
+        color: #4e382e;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      .popup {
+        position: absolute;
+        top: 70px;
+        right: 34px;
+        width: 292px;
+        border: 1px solid rgba(20, 20, 19, 0.18);
+        border-radius: 8px;
+        background: #fffdf7;
+        box-shadow: 0 18px 48px rgba(20, 20, 19, 0.18);
+        padding: 18px;
+      }
+
+      .popup-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .popup h3 {
+        margin: 0;
+        font-size: 23px;
+      }
+
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--sage);
+      }
+
+      .metric {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 11px 12px;
+        margin-bottom: 10px;
+        background: #fbf8ef;
+      }
+
+      .metric span {
+        display: block;
+        color: #746d62;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 15px;
+      }
+
+      .button-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        margin-top: 14px;
+      }
+
+      .primary-button,
+      .secondary-button {
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 11px 10px;
+        font-weight: 800;
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .primary-button {
+        background: var(--ink);
+        color: #fffdf7;
+      }
+
+      .secondary-button {
+        border-color: var(--line);
+        background: #fffaf0;
+        color: var(--ink);
+      }
+
+      .progress {
+        position: absolute;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        height: 42px;
+        border-radius: 999px;
+        background: #141413;
+        color: #fffdf7;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 16px;
+        font-weight: 800;
+        box-shadow: 0 12px 28px rgba(20, 20, 19, 0.24);
+      }
+
+      .check {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--sage);
+        display: grid;
+        place-items: center;
+      }
+
+      .check::after {
+        content: "";
+        width: 9px;
+        height: 5px;
+        border-left: 2px solid white;
+        border-bottom: 2px solid white;
+        transform: rotate(-45deg) translate(1px, -1px);
+      }
+
+      .selection-highlight {
+        display: inline;
+        background: rgba(217, 119, 87, 0.28);
+        box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.38);
+      }
+
+      .selection-card {
+        position: absolute;
+        left: 222px;
+        top: 292px;
+        width: 430px;
+        border: 1px solid rgba(20, 20, 19, 0.16);
+        border-radius: 8px;
+        background: #fffdf7;
+        box-shadow: 0 22px 64px rgba(20, 20, 19, 0.18);
+        overflow: hidden;
+      }
+
+      .card-title {
+        height: 42px;
+        background: #141413;
+        color: #fffdf7;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .card-title span:last-child {
+        color: #e8e6dc;
+        font-size: 12px;
+      }
+
+      .card-body {
+        padding: 16px;
+      }
+
+      .source {
+        color: #716a60;
+        font-size: 13px;
+        line-height: 1.45;
+        margin-bottom: 12px;
+      }
+
+      .result {
+        color: var(--ink);
+        font-size: 19px;
+        line-height: 1.45;
+        font-weight: 700;
+      }
+
+      .pin-strip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+        color: var(--sage);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .settings {
+        height: 656px;
+        border: 1px solid rgba(20, 20, 19, 0.2);
+        border-radius: 8px;
+        background: #fffdf7;
+        box-shadow: var(--shadow);
+        display: grid;
+        grid-template-columns: 230px 1fr;
+        overflow: hidden;
+      }
+
+      .sidebar {
+        background: #f7f3eb;
+        border-right: 1px solid var(--line);
+        padding: 28px 20px;
+      }
+
+      .sidebar h2 {
+        margin: 0 0 28px;
+        font-size: 25px;
+      }
+
+      .nav-item {
+        border-radius: 8px;
+        padding: 12px 13px;
+        margin-bottom: 8px;
+        color: var(--charcoal);
+        font-weight: 800;
+        font-size: 14px;
+      }
+
+      .nav-item.active {
+        background: var(--ink);
+        color: #fffdf7;
+      }
+
+      .settings-main {
+        padding: 34px 38px;
+      }
+
+      .settings-main h3 {
+        margin: 0 0 5px;
+        font-size: 30px;
+      }
+
+      .settings-main > p {
+        margin: 0 0 24px;
+        color: #655e55;
+        font-size: 15px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .field {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbf8ef;
+        padding: 12px;
+      }
+
+      .field label {
+        display: block;
+        color: #746d62;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+      }
+
+      .fake-input {
+        min-height: 34px;
+        border-radius: 6px;
+        border: 1px solid rgba(20, 20, 19, 0.12);
+        background: #fffdf7;
+        padding: 8px 10px;
+        color: var(--ink);
+        font-size: 15px;
+      }
+
+      .wide {
+        grid-column: 1 / -1;
+      }
+
+      .success {
+        border: 1px solid rgba(95, 127, 63, 0.32);
+        background: #eff5e9;
+        color: #3f5d29;
+        border-radius: 8px;
+        padding: 13px 14px;
+        margin: 18px 0;
+        font-weight: 800;
+      }
+
+      .prompt-box {
+        height: 104px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: #fbf8ef;
+        color: #5d554b;
+        padding: 13px;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .rule-panel {
+        position: absolute;
+        right: 38px;
+        top: 82px;
+        width: 330px;
+        border-radius: 8px;
+        border: 1px solid rgba(20, 20, 19, 0.18);
+        background: #fffdf7;
+        box-shadow: 0 20px 54px rgba(20, 20, 19, 0.17);
+        padding: 18px;
+      }
+
+      .rule-panel h3 {
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+
+      .rule-panel p {
+        margin: 0 0 15px;
+        color: #5e574e;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .rule-row {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fbf8ef;
+        margin-bottom: 10px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .region-outline {
+        position: absolute;
+        left: 84px;
+        top: 258px;
+        width: 528px;
+        height: 214px;
+        border: 3px solid var(--terracotta);
+        border-radius: 8px;
+        background: rgba(217, 119, 87, 0.08);
+      }
+
+      .region-outline.second {
+        top: 500px;
+        height: 92px;
+        border-color: var(--blue);
+        background: rgba(69, 106, 144, 0.08);
+      }
+
+      .compose {
+        width: 620px;
+        margin: 38px 0 0 42px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fffdf7;
+        box-shadow: 0 14px 44px rgba(20, 20, 19, 0.12);
+        overflow: hidden;
+      }
+
+      [data-scene="05-input-translation"] .compose {
+        width: 400px;
+      }
+
+      .compose-head {
+        height: 48px;
+        background: #f7f3eb;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+        font-weight: 900;
+      }
+
+      [data-scene="05-input-translation"] .compose-head span:last-child {
+        display: none;
+      }
+
+      .textarea {
+        margin: 20px;
+        min-height: 164px;
+        border-radius: 8px;
+        border: 2px solid rgba(217, 119, 87, 0.38);
+        background: #fffaf0;
+        padding: 20px;
+        font-size: 23px;
+        line-height: 1.45;
+      }
+
+      .input-status {
+        position: absolute;
+        left: 318px;
+        bottom: 72px;
+        height: 44px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #fffdf7;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 16px;
+        font-weight: 900;
+        box-shadow: 0 18px 42px rgba(20, 20, 19, 0.22);
+      }
+
+      .undo {
+        height: 28px;
+        border-radius: 999px;
+        background: #fffdf7;
+        color: var(--ink);
+        padding: 5px 12px;
+        font-size: 13px;
+      }
+
+      .promo {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--terracotta);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .promo::before {
+        content: "";
+        position: absolute;
+        inset: 22px;
+        border: 2px solid rgba(255, 253, 247, 0.48);
+        border-radius: 8px;
+      }
+
+      .promo-mark {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        color: #fffdf7;
+        z-index: 1;
+      }
+
+      .promo-mark img {
+        width: 120px;
+        height: 120px;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 18px 28px rgba(20, 20, 19, 0.22));
+      }
+
+      .promo-mark h1 {
+        max-width: none;
+        font-size: 58px;
+      }
+
+      .promo-lines {
+        display: grid;
+        grid-template-columns: repeat(2, 150px);
+        gap: 12px;
+        margin-left: 8px;
+      }
+
+      .promo-line {
+        height: 16px;
+        border-radius: 999px;
+        background: rgba(255, 253, 247, 0.75);
+      }
+
+      .promo-line.short {
+        width: 92px;
+      }
+
+      [data-scene="small-promo"] .promo-mark {
+        gap: 16px;
+      }
+
+      [data-scene="small-promo"] .promo-mark img {
+        width: 88px;
+        height: 88px;
+      }
+
+      [data-scene="small-promo"] .promo-mark h1 {
+        font-size: 36px;
+      }
+
+      [data-scene="small-promo"] .promo-lines {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="scene" data-scene="01-page-translation">
+      <div class="stage">
+        <aside class="story">
+          <div class="brand-row">
+            <img src="../../../public/icon/128.png" alt="">
+            <div>
+              <strong>OpenRead</strong>
+              <span>Bring your own key</span>
+            </div>
+          </div>
+          <p class="kicker">Page translation</p>
+          <h1>Translate pages in place</h1>
+          <p>Read foreign-language articles without losing the original structure, links, and reading rhythm.</p>
+          <div class="chips">
+            <span class="chip">Bilingual mode</span>
+            <span class="chip">Lazy fragments</span>
+            <span class="chip">Local cache</span>
+          </div>
+        </aside>
+        <main class="browser">
+          <div class="browser-bar">
+            <div class="lights"><span></span><span></span><span></span></div>
+            <div class="address">https://example.dev/articles/browser-reading</div>
+            <div class="toolbar-icon"><img src="../../../public/icon/32.png" alt=""></div>
+          </div>
+          <div class="page">
+            <article class="article">
+              <div class="eyebrow">RESEARCH NOTES</div>
+              <h2>Reliable tools make deep reading possible across languages</h2>
+              <p>When a page is translated in place, readers can keep source context, citations, and layout cues visible while moving through a difficult text.</p>
+              <div class="translation">当网页在原处翻译时，读者可以在阅读困难文本时继续保留原始上下文、引用和版式线索。</div>
+              <p>OpenRead translates visible fragments as they enter the reading path, then places the translation beside the original block.</p>
+              <div class="translation">OpenRead 会在内容进入阅读路径时翻译可见片段，并把译文放回原始区块旁边。</div>
+            </article>
+          </div>
+          <section class="popup">
+            <div class="popup-head">
+              <h3>OpenRead</h3>
+              <span class="dot"></span>
+            </div>
+            <div class="metric"><span>Provider</span><strong>OpenAI · gpt-4o-mini</strong></div>
+            <div class="metric"><span>Target</span><strong>Simplified Chinese</strong></div>
+            <div class="metric"><span>Page</span><strong>Active (42/42)</strong></div>
+            <div class="metric"><span>Rule</span><strong>Generic rules</strong></div>
+            <div class="button-row">
+              <div class="primary-button">Translate page</div>
+              <div class="secondary-button">Stop</div>
+            </div>
+          </section>
+          <div class="progress"><span class="check"></span><span>100% complete</span></div>
+        </main>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="02-selection-translation">
+      <div class="stage">
+        <aside class="story">
+          <div class="brand-row">
+            <img src="../../../public/icon/128.png" alt="">
+            <div>
+              <strong>OpenRead</strong>
+              <span>Selection translation</span>
+            </div>
+          </div>
+          <p class="kicker">Right-click workflow</p>
+          <h1>Translate the sentence you need</h1>
+          <p>Use the native context menu, then keep the floating card pinned while you continue reading.</p>
+          <div class="chips">
+            <span class="chip">Draggable card</span>
+            <span class="chip">Pin mode</span>
+            <span class="chip">Provider aware</span>
+          </div>
+        </aside>
+        <main class="browser">
+          <div class="browser-bar">
+            <div class="lights"><span></span><span></span><span></span></div>
+            <div class="address">https://docs.example.dev/architecture</div>
+            <div class="toolbar-icon"><img src="../../../public/icon/32.png" alt=""></div>
+          </div>
+          <div class="page">
+            <article class="article">
+              <div class="eyebrow">ARCHITECTURE</div>
+              <h2>Translate only the paragraph that slows you down</h2>
+              <p>Some documents are mostly readable until one dense sentence carries the key idea. <span class="selection-highlight">The best translation layer should stay close to the source text and never hide the surrounding context.</span></p>
+              <p>OpenRead keeps the rest of the page quiet, so the reading flow remains intact.</p>
+            </article>
+          </div>
+          <section class="selection-card">
+            <div class="card-title">
+              <span>OpenRead translation</span>
+              <span>Pinned</span>
+            </div>
+            <div class="card-body">
+              <div class="source">The best translation layer should stay close to the source text and never hide the surrounding context.</div>
+              <div class="result">最好的翻译层应该贴近原文，并且永远不遮住周围的上下文。</div>
+              <div class="pin-strip"><span class="check"></span><span>New selections reuse this card</span></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="03-provider-settings">
+      <div class="stage">
+        <aside class="story">
+          <div class="brand-row">
+            <img src="../../../public/icon/128.png" alt="">
+            <div>
+              <strong>OpenRead</strong>
+              <span>Provider control</span>
+            </div>
+          </div>
+          <p class="kicker">BYOK settings</p>
+          <h1>Use your own translation provider</h1>
+          <p>Configure OpenAI-compatible endpoints, models, prompts, language, and UI preferences locally.</p>
+          <div class="chips">
+            <span class="chip">Base URL</span>
+            <span class="chip">API key</span>
+            <span class="chip">Custom prompts</span>
+          </div>
+        </aside>
+        <main class="settings">
+          <aside class="sidebar">
+            <h2>OpenRead</h2>
+            <div class="nav-item active">Basic settings</div>
+            <div class="nav-item">Translation rules</div>
+            <div class="nav-item">Interface</div>
+            <div class="nav-item">Advanced Prompt</div>
+          </aside>
+          <section class="settings-main">
+            <h3>Provider connection</h3>
+            <p>Manage reusable endpoint, key, and model profiles.</p>
+            <div class="form-grid">
+              <div class="field"><label>Provider name</label><div class="fake-input">OpenAI</div></div>
+              <div class="field"><label>Model</label><div class="fake-input">gpt-4o-mini</div></div>
+              <div class="field wide"><label>Base URL</label><div class="fake-input">https://api.openai.com/v1</div></div>
+              <div class="field"><label>API Key</label><div class="fake-input">sk-••••••••••••••••••••</div></div>
+              <div class="field"><label>Target language</label><div class="fake-input">Simplified Chinese</div></div>
+            </div>
+            <div class="success">Provider responded successfully. Sample: OpenRead provider test.</div>
+            <div class="prompt-box">System prompt: Translate the user's HTML fragment into the target language. Keep links, emphasis, line breaks, and inline code tags intact.</div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="04-site-rules">
+      <div class="stage">
+        <aside class="story">
+          <div class="brand-row">
+            <img src="../../../public/icon/128.png" alt="">
+            <div>
+              <strong>OpenRead</strong>
+              <span>Site Rules</span>
+            </div>
+          </div>
+          <p class="kicker">Region selection</p>
+          <h1>Translate the right parts of a page</h1>
+          <p>Create deterministic JSON rules for websites with noisy sidebars, comments, or repeated layouts.</p>
+          <div class="chips">
+            <span class="chip">Exact URL</span>
+            <span class="chip">Same page type</span>
+            <span class="chip">Entire site</span>
+          </div>
+        </aside>
+        <main class="browser">
+          <div class="browser-bar">
+            <div class="lights"><span></span><span></span><span></span></div>
+            <div class="address">https://journal.example.org/posts/reading-systems</div>
+            <div class="toolbar-icon"><img src="../../../public/icon/32.png" alt=""></div>
+          </div>
+          <div class="page">
+            <article class="article">
+              <div class="eyebrow">JOURNAL</div>
+              <h2>Long pages often mix primary text with navigation and noise</h2>
+              <p>Readers may want only the article body translated, while navigation, ads, comments, and related links should stay untouched.</p>
+              <p>Site Rules let the reader select stable regions once and reuse that choice when the same page type appears again.</p>
+              <p>Rules are stored locally and can be reviewed from the settings page.</p>
+            </article>
+          </div>
+          <div class="region-outline"></div>
+          <div class="region-outline second"></div>
+          <section class="rule-panel">
+            <h3>Select translation regions</h3>
+            <p>Click page blocks to translate. Press Esc to exit.</p>
+            <div class="rule-row">Scope: Same page type</div>
+            <div class="rule-row">Translation regions (2)</div>
+            <div class="rule-row">Will translate 18 text blocks</div>
+            <div class="button-row">
+              <div class="secondary-button">Preview</div>
+              <div class="primary-button">Save rule</div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="05-input-translation">
+      <div class="stage">
+        <aside class="story">
+          <div class="brand-row">
+            <img src="../../../public/icon/128.png" alt="">
+            <div>
+              <strong>OpenRead</strong>
+              <span>Writing aid</span>
+            </div>
+          </div>
+          <p class="kicker">Triple-space input</p>
+          <h1>Turn a draft into English in place</h1>
+          <p>Enable the setting, type in a text input or textarea, and press space three times to translate with undo.</p>
+          <div class="chips">
+            <span class="chip">Optional toggle</span>
+            <span class="chip">Status chip</span>
+            <span class="chip">Undo</span>
+          </div>
+        </aside>
+        <main class="browser">
+          <div class="browser-bar">
+            <div class="lights"><span></span><span></span><span></span></div>
+            <div class="address">https://community.example.com/reply</div>
+            <div class="toolbar-icon"><img src="../../../public/icon/32.png" alt=""></div>
+          </div>
+          <div class="compose">
+            <div class="compose-head">
+              <span>Reply</span>
+              <span>Triple-space input translation: on</span>
+            </div>
+            <div class="textarea">Thanks for the detailed explanation. I will read the source document first, then reply with a clearer summary and the tradeoffs I noticed.</div>
+          </div>
+          <div class="input-status"><span class="check"></span><span>Input translation complete</span><span class="undo">Undo</span></div>
+          <section class="popup">
+            <div class="popup-head">
+              <h3>OpenRead</h3>
+              <span class="dot"></span>
+            </div>
+            <div class="metric"><span>Setting</span><strong>Triple-space input translation</strong></div>
+            <div class="metric"><span>Status</span><strong>Enabled</strong></div>
+            <div class="metric"><span>Target</span><strong>English</strong></div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="small-promo">
+      <div class="promo">
+        <div class="promo-mark">
+          <img src="../../../public/icon/128.png" alt="">
+          <h1>OpenRead</h1>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="marquee-promo">
+      <div class="promo">
+        <div class="promo-mark">
+          <img src="../../../public/icon/128.png" alt="">
+          <h1>OpenRead</h1>
+          <div class="promo-lines">
+            <span class="promo-line"></span>
+            <span class="promo-line short"></span>
+            <span class="promo-line short"></span>
+            <span class="promo-line"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      const params = new URLSearchParams(window.location.search)
+      const sceneId = params.get("scene") || "01-page-translation"
+      const scene = document.querySelector(`[data-scene="${sceneId}"]`)
+      if (!scene) {
+        throw new Error(`Unknown scene: ${sceneId}`)
+      }
+      scene.classList.add("active")
+      document.body.dataset.scene = sceneId
+    </script>
+  </body>
+</html>

@@ -187,6 +187,7 @@ OpenRead 把配置保存在本地 `chrome.storage.local`。API key 不会被提�
 - [Architecture](docs/architecture.md)
 - [Site Rules and Agent Tools](docs/site-rules-and-agent-tools.md)
 - [Store Listing Draft](docs/store-listing.md)
+- [Privacy Policy](docs/privacy-policy.md)
 - [Branding](BRANDING.md)
 - [Design Notes](DESIGN.md)
 - [Contributing](CONTRIBUTING.md)
